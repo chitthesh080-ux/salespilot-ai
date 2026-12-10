@@ -1,21 +1,50 @@
-import mongoose, { Schema, models } from "mongoose";
+import mongoose, { Schema, Model, models } from "mongoose";
 
-const UserSchema = new Schema(
+export interface IUser {
+  name: string;
+  email: string;
+  password: string;
+  role: "sales" | "customer" | "admin";
+  customerId?: mongoose.Types.ObjectId | null;
+  isActive: boolean;
+  avatar: string;
+}
+
+const UserSchema = new Schema<IUser>(
   {
     name: {
       type: String,
       required: true,
+      trim: true,
     },
-
     email: {
       type: String,
-      unique: true,
       required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
     },
-
     password: {
       type: String,
       required: true,
+    },
+    role: {
+      type: String,
+      enum: ["sales", "customer", "admin"],
+      default: "customer",
+    },
+    customerId: {
+      type: Schema.Types.ObjectId,
+      ref: "Customer",
+      default: null,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    avatar: {
+      type: String,
+      default: "",
     },
   },
   {
@@ -23,5 +52,8 @@ const UserSchema = new Schema(
   }
 );
 
-export default models.User ||
-  mongoose.model("User", UserSchema);
+const User: Model<IUser> =
+  (models.User as Model<IUser>) ||
+  mongoose.model<IUser>("User", UserSchema);
+
+export default User;

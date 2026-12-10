@@ -1,7 +1,32 @@
-import mongoose, { Schema, models } from "mongoose";
+import mongoose, { Schema, Model, Document } from "mongoose";
 
-const CustomerSchema = new Schema(
+export interface ICustomer extends Document {
+  userId?: mongoose.Types.ObjectId | null;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  industry: string;
+  status:
+    | "Lead"
+    | "Qualified"
+    | "Proposal"
+    | "Negotiation"
+    | "Won"
+    | "Lost";
+  budget: number;
+  notes: string;
+  leadScore: number;
+}
+
+const CustomerSchema = new Schema<ICustomer>(
   {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
     name: {
       type: String,
       required: true,
@@ -13,11 +38,20 @@ const CustomerSchema = new Schema(
       unique: true,
     },
 
-    phone: String,
+    phone: {
+      type: String,
+      default: "",
+    },
 
-    company: String,
+    company: {
+      type: String,
+      default: "",
+    },
 
-    industry: String,
+    industry: {
+      type: String,
+      default: "",
+    },
 
     status: {
       type: String,
@@ -32,9 +66,15 @@ const CustomerSchema = new Schema(
       default: "Lead",
     },
 
-    budget: Number,
+    budget: {
+      type: Number,
+      default: 0,
+    },
 
-    notes: String,
+    notes: {
+      type: String,
+      default: "",
+    },
 
     leadScore: {
       type: Number,
@@ -46,5 +86,8 @@ const CustomerSchema = new Schema(
   }
 );
 
-export default models.Customer ||
-  mongoose.model("Customer", CustomerSchema);
+const Customer: Model<ICustomer> =
+  (mongoose.models.Customer as Model<ICustomer>) ||
+  mongoose.model<ICustomer>("Customer", CustomerSchema);
+
+export default Customer;

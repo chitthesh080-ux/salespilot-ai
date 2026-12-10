@@ -1,134 +1,340 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { getCustomers } from "@/services/customer";
+import { getUnread } from "@/services/unread";
 import { getLeadStatus } from "@/lib/leadScore";
+
+import DeleteCustomerButton from "./DeleteCustomerButton";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
 import {
-  Table,
-  TableHeader,
-  TableHead,
-  TableRow,
-  TableBody,
-  TableCell,
-} from "@/components/ui/table";
-
-import DeleteCustomerButton from "./DeleteCustomerButton";
+  Search,
+  Phone,
+  Mail,
+  MessageCircle,
+  Eye,
+  Building2,
+} from "lucide-react";
 
 interface Customer {
   _id: string;
   name: string;
   company: string;
   email: string;
+  phone?: string;
+  budget?: number;
   status: string;
   leadScore: number;
 }
 
 export default function CustomerTable() {
-  const { data, isLoading, error } = useQuery({
+  const [search, setSearch] = useState("");
+
+  const {
+    data: customers = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["customers"],
     queryFn: getCustomers,
   });
 
-  if (isLoading) return <p>Loading...</p>;
+  const { data: unread = [] } = useQuery({
+    queryKey: ["unread"],
+    queryFn: getUnread,
+    refetchInterval: 2000,
+  });
 
-  if (error) return <p>Something went wrong.</p>;
+  const filtered = useMemo(() => {
+    return customers.filter((c: Customer) =>
+      `${c.name} ${c.company} ${c.email}`
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    );
+  }, [customers, search]);
+
+  if (isLoading)
+    return (
+      <div className="py-20 text-center">
+        Loading...
+      </div>
+    );
+
+  if (error)
+    return (
+      <div className="py-20 text-center">
+        Failed to load customers.
+      </div>
+    );
 
   return (
-    <div className="rounded-xl border bg-white mt-6 overflow-hidden">
-      <Table>
+    <div className="space-y-6">
 
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Company</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Lead Score</TableHead>
-            <TableHead>Actions</TableHead>
-          </TableRow>
-        </TableHeader>
+      <div className="flex items-center justify-between">
 
-        <TableBody>
+        <div className="relative w-96">
 
-          {data?.length === 0 && (
-            <TableRow>
-              <TableCell
-                colSpan={6}
-                className="text-center py-10"
-              >
-                No customers found.
-              </TableCell>
-            </TableRow>
-          )}
+          <Search
+            className="absolute left-3 top-3.5 text-slate-400"
+            size={18}
+          />
 
-          {data?.map((customer: Customer) => {
-            const lead = getLeadStatus(customer.leadScore);
+          <Input
+            placeholder="Search customers..."
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            className="pl-10 h-11"
+          />
 
-            return (
-              <TableRow key={customer._id}>
+        </div>
 
-                <TableCell>{customer.name}</TableCell>
+      </div>
 
-                <TableCell>{customer.company}</TableCell>
+      <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
 
-                <TableCell>{customer.email}</TableCell>
+        <table className="w-full">
 
-                <TableCell>
-                  <Badge>{customer.status}</Badge>
-                </TableCell>
+          <thead className="bg-slate-50">
 
-                <TableCell>
-                  <div>
-                    <p className="font-semibold">
-                      {customer.leadScore}
-                    </p>
+            <tr className="border-b">
 
-                    <p className={lead.color}>
-                      {lead.text}
-                    </p>
-                  </div>
-                </TableCell>
+              <th className="px-6 py-4 text-left">
+                Customer
+              </th>
 
-                <TableCell>
+              <th className="text-left">
+                Company
+              </th>
 
-                  <div className="flex gap-2">
+              <th className="text-left">
+                Status
+              </th>
 
-                    <Link href={`/customers/${customer._id}`}>
-                      <Button size="sm">
-                        View
-                      </Button>
-                    </Link>
+              <th className="text-left">
+                Lead Score
+              </th>
 
-                    <Link href={`/customers/${customer._id}/edit`}>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                      >
-                        Edit
-                      </Button>
-                    </Link>
+              <th className="text-left">
+                Budget
+              </th>
 
-                    <DeleteCustomerButton
-                      id={customer._id}
-                    />
+              <th className="text-center">
+                Actions
+              </th>
 
-                  </div>
+            </tr>
 
-                </TableCell>
+          </thead>
 
-              </TableRow>
-            );
-          })}
+          <tbody>
 
-        </TableBody>
+            {filtered.length === 0 && (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="py-16 text-center"
+                >
+                  No customers found.
+                </td>
+              </tr>
+            )}
 
-      </Table>
+            {filtered.map(
+              (customer: Customer) => {
+                const unreadCount =
+                  unread.find(
+                    (u: any) =>
+                      u._id === customer._id
+                  )?.count || 0;
+
+                const lead =
+                  getLeadStatus(
+                    customer.leadScore
+                  );
+
+                return (
+                  <tr
+                    key={customer._id}
+                    className="border-b transition hover:bg-slate-50"
+                  >
+
+                    <td className="px-6 py-5">
+
+                      <div className="flex items-center gap-4">
+
+                        <img
+                          src={`https://ui-avatars.com/api/?background=2563eb&color=fff&name=${encodeURIComponent(
+                            customer.name
+                          )}`}
+                          className="h-12 w-12 rounded-full"
+                          alt={customer.name}
+                        />
+
+                        <div>
+
+                          <div className="flex items-center gap-2">
+
+                            <h3 className="font-semibold">
+                              {customer.name}
+                            </h3>
+
+                            {unreadCount >
+                              0 && (
+                              <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+                                {
+                                  unreadCount
+                                }
+                              </span>
+                            )}
+
+                          </div>
+
+                          <p className="text-sm text-slate-500">
+                            {customer.email}
+                          </p>
+
+                        </div>
+
+                      </div>
+
+                    </td>
+
+                    <td>
+
+                      <div className="flex items-center gap-2">
+
+                        <Building2
+                          size={16}
+                          className="text-slate-400"
+                        />
+
+                        {customer.company ||
+                          "-"}
+
+                      </div>
+
+                    </td>
+
+                    <td>
+
+                      <Badge>
+                        {customer.status}
+                      </Badge>
+
+                    </td>
+
+                    <td className="w-56">
+
+                      <div className="space-y-2">
+
+                        <div className="flex justify-between">
+
+                          <span className="text-sm font-medium">
+                            {
+                              customer.leadScore
+                            }
+                            %
+                          </span>
+
+                          <span
+                            className={`text-xs ${lead.color}`}
+                          >
+                            {lead.text}
+                          </span>
+
+                        </div>
+
+                        <div className="h-2 rounded-full bg-slate-200">
+
+                          <div
+                            className="h-2 rounded-full bg-blue-600"
+                            style={{
+                              width: `${customer.leadScore}%`,
+                            }}
+                          />
+
+                        </div>
+
+                      </div>
+
+                    </td>
+
+                    <td className="font-semibold">
+
+                      ₹
+                      {(
+                        customer.budget ??
+                        0
+                      ).toLocaleString()}
+
+                    </td>
+
+                    <td>
+
+                      <div className="flex justify-center gap-2">
+
+                        <Link
+                          href={`/customers/${customer._id}`}
+                        >
+                          <Button
+                            size="icon"
+                            variant="outline"
+                          >
+                            <Eye size={16} />
+                          </Button>
+                        </Link>
+
+                        <Button
+                          size="icon"
+                          variant="outline"
+                        >
+                          <Phone size={16} />
+                        </Button>
+
+                        <Button
+                          size="icon"
+                          variant="outline"
+                        >
+                          <Mail size={16} />
+                        </Button>
+
+                        <Button
+                          size="icon"
+                          variant="outline"
+                        >
+                          <MessageCircle
+                            size={16}
+                          />
+                        </Button>
+
+                        <DeleteCustomerButton
+                          id={customer._id}
+                        />
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+                );
+              }
+            )}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
     </div>
   );
 }

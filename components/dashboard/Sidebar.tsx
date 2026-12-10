@@ -1,7 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, Users, BarChart3, Bot, Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
+
+import {
+  LayoutDashboard,
+  Users,
+  BarChart3,
+  Bot,
+  User,
+  Settings,
+  LogOut,
+} from "lucide-react";
 
 const menuItems = [
   {
@@ -21,8 +31,13 @@ const menuItems = [
   },
   {
     title: "AI Assistant",
-    href: "/ai",
+    href: "/ai-assistant",
     icon: Bot,
+  },
+  {
+    title: "Profile",
+    href: "/profile",
+    icon: User,
   },
   {
     title: "Settings",
@@ -32,31 +47,60 @@ const menuItems = [
 ];
 
 export default function Sidebar() {
+  const pathname = usePathname();
+
   return (
-    <aside className="w-64 h-screen bg-slate-900 text-white flex flex-col p-6">
+    <aside className="w-72 h-screen bg-slate-900 text-white flex flex-col">
 
-      <h1 className="text-2xl font-bold mb-10">
-        AI CRM
-      </h1>
+      <div className="p-8 border-b border-slate-800">
 
-      <nav className="space-y-3">
+        <h1 className="text-3xl font-bold text-blue-400">
+          SalesPilot AI
+        </h1>
+
+        <p className="text-sm text-slate-400 mt-2">
+          AI CRM Assistant
+        </p>
+
+      </div>
+
+      <nav className="flex-1 p-5 space-y-2">
 
         {menuItems.map((item) => {
           const Icon = item.icon;
+
+          const active =
+            pathname === item.href;
 
           return (
             <Link
               key={item.title}
               href={item.href}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-800 transition"
+              className={`flex items-center gap-3 rounded-xl px-4 py-3 transition ${
+                active
+                  ? "bg-blue-600 text-white"
+                  : "hover:bg-slate-800 text-slate-300"
+              }`}
             >
               <Icon size={20} />
-              {item.title}
+
+              <span>{item.title}</span>
             </Link>
           );
         })}
 
       </nav>
+
+      <div className="border-t border-slate-800 p-5">
+
+        <button
+          className="w-full flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-red-600 transition"
+        >
+          <LogOut size={20} />
+          Logout
+        </button>
+
+      </div>
 
     </aside>
   );

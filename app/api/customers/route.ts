@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+
 import { connectDB } from "@/lib/mongodb";
+
 import Customer from "@/models/Customer";
+import User from "@/models/User";
 
 export async function GET() {
   await connectDB();
@@ -13,11 +17,96 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  await connectDB();
+  try {
+    await connectDB();
 
-  const body = await req.json();
+    const {
+      name,
+      email,
+      password,
+      phone,
+      company,
+      industry,
+      budget,
+      notes,
+    } = await req.json();
 
-  const customer = await Customer.create(body);
+    // Check existing customer
+    const existingCustomer = await Customer.findOne({
+      email,
+    });
 
-  return NextResponse.json(customer);
+    if (existingCustomer) {
+      return NextResponse.json(
+        {
+          message: "Customer already exists",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    // Check existing login
+    const existingUser = await User.findOne({
+      email,
+    });
+
+    if (existingUser) {
+      return NextResponse.json(
+        {
+          message: "User already exists",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    // Create login account
+
+    const hashedPassword = await bcrypt.hash(
+      password,
+      10
+    );
+
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: "customer",
+    });
+
+    // Create CRM customer
+
+    const customer = await Customer.create({
+      name,
+      email,
+      phone,
+      company,
+      industry,
+      budget,
+      notes,
+      userId: user._id,
+      status: "Lead",
+      leadScore: 50,
+    });
+
+    return NextResponse.json({
+      success: true,
+      customer,
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      {
+        message: "Failed to create customer",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
 }

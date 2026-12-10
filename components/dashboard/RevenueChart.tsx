@@ -1,51 +1,71 @@
 "use client";
 
 import {
+  ResponsiveContainer,
   LineChart,
   Line,
   CartesianGrid,
-  XAxis,
   Tooltip,
-  ResponsiveContainer,
+  XAxis,
+  YAxis,
 } from "recharts";
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+interface Props {
+  data: number[];
+}
 
-const data = [
-  { month: "Jan", revenue: 20000 },
-  { month: "Feb", revenue: 35000 },
-  { month: "Mar", revenue: 28000 },
-  { month: "Apr", revenue: 45000 },
-  { month: "May", revenue: 60000 },
-  { month: "Jun", revenue: 55000 },
-];
+export default function RevenueChart({
+  data,
+}: Props) {
+  const chart = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ].map((month, index) => ({
+    month,
+    revenue: data[index] || 0,
+  }));
 
-export default function RevenueChart() {
   return (
-    <Card className="rounded-2xl shadow-md">
-      <CardHeader>
-        <h2 className="text-xl font-semibold">
-          Revenue Overview
-        </h2>
-      </CardHeader>
+    <div className="rounded-xl border bg-white p-6 shadow-sm">
 
-      <CardContent>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
+      <h2 className="text-xl font-bold mb-5">
+        Revenue Overview
+      </h2>
 
-            <XAxis dataKey="month" />
+      <ResponsiveContainer
+        width="100%"
+        height={320}
+      >
+        <LineChart data={chart}>
 
-            <Tooltip />
+          <CartesianGrid strokeDasharray="3 3" />
 
-            <Line
-              type="monotone"
-              dataKey="revenue"
-              strokeWidth={3}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </CardContent>
-    </Card>
+          <XAxis dataKey="month" />
+
+          <YAxis />
+
+          <Tooltip />
+
+          <Line
+            type="monotone"
+            dataKey="revenue"
+            stroke="#2563eb"
+            strokeWidth={3}
+          />
+
+        </LineChart>
+      </ResponsiveContainer>
+
+    </div>
   );
 }

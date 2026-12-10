@@ -21,40 +21,49 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
- async function handleLogin() {
-  setError("");
+  async function handleLogin() {
+    setError("");
 
-  if (!email.trim() || !password.trim()) {
-    setError("Please enter email and password.");
-    return;
+    if (!email.trim() || !password.trim()) {
+      setError("Please enter email and password.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const res = await login({
+        email,
+        password,
+      });
+
+      if (!res.success) {
+        throw new Error("Login failed");
+      }
+
+      // Redirect based on user role
+      if (res.user.role === "sales") {
+        router.replace("/dashboard");
+      } else if (res.user.role === "customer") {
+        router.replace("/customer-dashboard");
+      } else if (res.user.role === "admin") {
+        router.replace("/admin");
+      }
+
+      router.refresh();
+
+    } catch (err: any) {
+      console.error(err);
+
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Invalid email or password."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
-
-  try {
-    setLoading(true);
-
-    const response = await login({
-      email,
-      password,
-    });
-
-    console.log("Login Success:", response);
-
-    alert("Login Successful");
-
-    // Temporary test
-    window.location.href = "/dashboard";
-
-  } catch (err: any) {
-    console.error(err);
-
-    setError(
-      err?.response?.data?.message ||
-      "Invalid email or password."
-    );
-  } finally {
-    setLoading(false);
-  }
-}
 
   function handleKeyDown(
     e: React.KeyboardEvent<HTMLInputElement>
@@ -67,7 +76,7 @@ export default function LoginForm() {
   return (
     <Card className="w-full max-w-md rounded-2xl shadow-2xl border">
 
-      <CardHeader className="text-center space-y-2">
+      <CardHeader className="space-y-2 text-center">
 
         <CardTitle className="text-3xl font-bold">
           SalesPilot AI

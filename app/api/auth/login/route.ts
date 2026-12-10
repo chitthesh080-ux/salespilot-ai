@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
-import { connectDB } from "@/lib/mongodb";
-import User from "@/models/User";
-import { generateToken } from "@/lib/jwt";
+import { connectDB } from "../../../../lib/mongodb";
+import User from "../../../../models/User";
+import { generateToken } from "../../../../lib/jwt";
 
-export async function POST(req: Request) {
+  export async function POST(req: Request) {
+  console.log("🔥 Login API called");
   try {
     await connectDB();
 
     const { email, password } = await req.json();
 
-    const user = await User.findOne({ email });
+    const user = await (User as any).findOne({ email });
 
     if (!user) {
       return NextResponse.json(
@@ -24,7 +25,10 @@ export async function POST(req: Request) {
       password,
       user.password
     );
-
+console.log("Email:", email);
+console.log("Entered Password:", password);
+console.log("User Found:", !!user);
+console.log("Password Match:", validPassword);
     if (!validPassword) {
       return NextResponse.json(
         { message: "Invalid email or password." },
@@ -34,14 +38,16 @@ export async function POST(req: Request) {
 
     const token = generateToken(user._id.toString());
 
-    const response = NextResponse.json({
-      success: true,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
-    });
+   const response = NextResponse.json({
+  success: true,
+
+  user: {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  },
+});
 
     response.cookies.set({
       name: "token",

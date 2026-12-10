@@ -3,27 +3,90 @@ import { connectDB } from "@/lib/mongodb";
 import Conversation from "@/models/Conversation";
 
 export async function GET(req: Request) {
-  await connectDB();
+  try {
+    await connectDB();
 
-  const { searchParams } = new URL(req.url);
+    const { searchParams } = new URL(req.url);
 
-  const customerId = searchParams.get("customerId");
+    const customerId = searchParams.get("customerId");
 
-  const conversations = await Conversation.find({
-    customerId,
-  }).sort({
-    createdAt: 1,
-  });
+    if (!customerId) {
+      return NextResponse.json(
+        {
+          message: "Customer ID is required",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
 
-  return NextResponse.json(conversations);
+    const conversations = await Conversation.find({
+      customerId,
+    }).sort({
+      createdAt: 1,
+    });
+
+    return NextResponse.json(conversations);
+
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      {
+        message: "Failed to fetch conversations",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
 }
 
 export async function POST(req: Request) {
-  await connectDB();
+  try {
+    await connectDB();
 
-  const body = await req.json();
+    const {
+      customerId,
+      sender,
+      message,
+    } = await req.json();
 
-  const conversation = await Conversation.create(body);
+    if (!customerId || !sender || !message) {
+      return NextResponse.json(
+        {
+          message: "Missing required fields",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
 
-  return NextResponse.json(conversation);
+    const conversation =
+      await Conversation.create({
+        customerId,
+        sender,
+        message,
+
+        // Customer messages are unread.
+        // Sales messages are already "read".
+        read: sender === "customer" ? false : true,
+      });
+
+    return NextResponse.json(conversation);
+
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      {
+        message: "Failed to save conversation",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
 }

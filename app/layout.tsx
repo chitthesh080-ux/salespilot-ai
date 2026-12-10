@@ -1,7 +1,7 @@
 import "./globals.css";
-import QueryProvider from "@/components/providers/QueryProvider";
+import QueryProvider from "../components/providers/QueryProvider";
 import { Toaster } from "sonner";
-
+import CommandPalette from "@/components/dashboard/CommandPalette";
 export const metadata = {
   title: "SalesPilot AI",
   description: "AI Powered CRM Assistant",
@@ -23,6 +23,7 @@ export default function RootLayout({
             position="top-right"
           />
         </QueryProvider>
+        <CommandPalette />
       </body>
     </html>
   );
