@@ -1,6 +1,6 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
-import mongoose from "mongoose";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import Customer from "@/models/Customer";
@@ -10,8 +10,9 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     const token = req.cookies.get("token")?.value;
+    const jwtSecret = process.env.JWT_SECRET;
 
-    if (!token) {
+    if (!token || !jwtSecret) {
       return NextResponse.json(
         { message: "Unauthorized" },
         { status: 401 }
@@ -20,12 +21,10 @@ export async function GET(req: NextRequest) {
 
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET!
+      jwtSecret
     ) as { userId: string };
 
-   const user = await User.findById(
-  new mongoose.Types.ObjectId(decoded.userId)
-);
+    const user = await User.findById(decoded.userId);
 
     if (!user) {
       return NextResponse.json(
@@ -34,9 +33,29 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const customer = await Customer.findOne({
-      userId: user._id,
-    });
+    // Find existing customer or create a linked record
+    const customer = await Customer.findOneAndUpdate(
+      { userId: user._id },
+      {
+        $setOnInsert: {
+          userId: user._id,
+          name: user.name,
+          email: user.email,
+          status: "Lead",
+          leadScore: 50,
+          budget: 0,
+          phone: "",
+          company: "",
+          industry: "",
+          notes: "",
+        },
+      },
+      {
+        new: true,
+        upsert: true,
+        runValidators: true,
+      }
+    );
 
     if (!customer) {
       return NextResponse.json(
@@ -45,10 +64,16 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    return NextResponse.json(customer);
+    const dashboardCustomer = customer.toObject();
 
-  } catch (err) {
-    console.error(err);
+    return NextResponse.json(dashboardCustomer, {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    });
+
+  } catch (error) {
+    console.error("Customer Dashboard Error:", error);
 
     return NextResponse.json(
       { message: "Server Error" },

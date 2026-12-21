@@ -15,6 +15,7 @@ export default function CustomerDashboard() {
   const {
     data: customer,
     isLoading,
+    isError,
   } = useQuery({
     queryKey: ["customer-dashboard"],
     queryFn: getCustomerDashboard,
@@ -22,16 +23,26 @@ export default function CustomerDashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex h-[80vh] items-center justify-center">
-        Loading Dashboard...
+      <div className="grid min-h-[70vh] place-items-center">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+      </div>
+    );
+  }
+
+  if (isError || !customer) {
+    return (
+      <div className="grid min-h-[70vh] place-items-center p-4">
+        <div className="rounded-2xl border bg-white px-8 py-6 text-center">
+          <h1 className="font-semibold text-slate-900">Customer dashboard unavailable</h1>
+          <p className="mt-1 text-sm text-slate-500">Please refresh and try again.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 p-8">
-
-      <CustomerOverview />
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <CustomerOverview customer={customer} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <CustomerStatus customer={customer} />

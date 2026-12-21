@@ -1,58 +1,55 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getCustomerDashboard } from "@/services/customerDashboard";
+interface Props {
+  customer: {
+    name?: string;
+    company?: string;
+    status?: string;
+    leadScore?: number;
+  };
+}
 
-export default function CustomerOverview() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["customer-dashboard"],
-    queryFn: getCustomerDashboard,
-  });
-
-  if (isLoading) {
-    return <p>Loading...</p>;
-  }
-
+export default function CustomerOverview({ customer }: Props) {
   return (
-    <div className="grid md:grid-cols-4 gap-6">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-      <div className="border rounded-xl p-6">
+      <div className="rounded-xl border bg-white p-5 shadow-sm">
         <h2 className="font-bold">
           Customer
         </h2>
 
         <p className="mt-2">
-          {data.name}
+          {customer.name}
         </p>
       </div>
 
-      <div className="border rounded-xl p-6">
+      <div className="rounded-xl border bg-white p-5 shadow-sm">
         <h2 className="font-bold">
           Company
         </h2>
 
         <p className="mt-2">
-          {data.company || "-"}
+          {customer.company || "-"}
         </p>
       </div>
 
-      <div className="border rounded-xl p-6">
+      <div className="rounded-xl border bg-white p-5 shadow-sm">
         <h2 className="font-bold">
           Deal Status
         </h2>
 
         <p className="mt-2 text-green-600">
-          {data.status}
+          {customer.status}
         </p>
       </div>
 
-      <div className="border rounded-xl p-6">
+      <div className="rounded-xl border bg-white p-5 shadow-sm">
         <h2 className="font-bold">
           Lead Score
         </h2>
 
         <p className="mt-2">
-          {data.leadScore}/100
+          {customer.leadScore}/100
         </p>
       </div>
 

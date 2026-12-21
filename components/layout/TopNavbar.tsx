@@ -21,11 +21,11 @@ export default function TopNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b bg-white/80 backdrop-blur dark:bg-slate-900/80">
 
-      <div className="flex h-20 items-center justify-between px-8">
+      <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
 
         <div className="flex items-center gap-4">
 
-          <div className="relative w-[420px]">
+          <div className="relative hidden w-[min(420px,32vw)] lg:block">
 
             <Search
               size={18}
@@ -48,7 +48,7 @@ export default function TopNavbar() {
 
         <div className="flex items-center gap-4">
 
-          <button className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-3 text-white shadow-lg transition hover:scale-105">
+          <button className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-3 text-white shadow-lg transition hover:scale-105 sm:flex">
 
             <Sparkles size={18} />
 
@@ -71,15 +71,16 @@ export default function TopNavbar() {
             {dark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
 
-          <button className="flex items-center gap-3 rounded-xl border px-3 py-2 hover:bg-slate-100">
+          <button className="flex items-center gap-3 rounded-xl border px-2 py-2 hover:bg-slate-100 sm:px-3">
 
-            <img
-              src="https://ui-avatars.com/api/?background=2563eb&color=fff&name=Sales+Manager"
-              className="h-11 w-11 rounded-full"
-              alt="Profile"
-            />
+            <span
+              aria-hidden="true"
+              className="grid h-11 w-11 place-items-center rounded-full bg-blue-600 text-sm font-semibold text-white"
+            >
+              SM
+            </span>
 
-            <div className="text-left">
+            <div className="hidden text-left sm:block">
 
               <h3 className="font-semibold">
                 Sales Manager

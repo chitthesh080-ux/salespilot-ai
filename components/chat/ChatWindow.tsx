@@ -16,7 +16,12 @@ interface Props {
     name?: string;
     email?: string;
   };
-  conversations: any[];
+  conversations: {
+    _id: string;
+    sender: "customer" | "sales";
+    message: string;
+    createdAt: string;
+  }[];
 }
 
 export default function ChatWindow({
@@ -32,20 +37,19 @@ export default function ChatWindow({
   }, [conversations]);
 
   return (
-    <div className="flex h-[700px] flex-col overflow-hidden rounded-2xl border bg-white shadow-lg">
+    <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border bg-white shadow-lg">
 
       {/* Header */}
       <div className="flex items-center justify-between border-b bg-white px-6 py-4">
 
         <div className="flex items-center gap-4">
 
-         <img
-  src={`https://ui-avatars.com/api/?background=2563eb&color=fff&name=${encodeURIComponent(
-    customer?.name ?? "Customer"
-  )}`}
-  className="h-12 w-12 rounded-full"
-  alt={customer?.name ?? "Customer"}
-/>
+         <span
+           aria-hidden="true"
+           className="grid h-12 w-12 place-items-center rounded-full bg-blue-100 font-semibold text-blue-700"
+         >
+           {customer?.name?.trim().charAt(0).toUpperCase() || "C"}
+         </span>
 
 <div>
   <h2 className="font-semibold text-lg">

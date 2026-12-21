@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   useMutation,
   useQuery,
@@ -19,22 +19,21 @@ import ChatInput from "@/components/chat/ChatInput";
 import AIReplyPanel from "@/components/chat/AIReplyPanel";
 
 import {
-  User,
-  Briefcase,
   Sparkles,
   Loader2,
 } from "lucide-react";
 
 export default function ConversationSection({
   customerId,
+  customer,
 }: {
   customerId: string;
+  customer?: {
+    name?: string;
+    email?: string;
+  };
 }) {
   const queryClient = useQueryClient();
-
-  const [sender, setSender] = useState<
-    "customer" | "sales"
-  >("sales");
 
   const {
     data = [],
@@ -54,6 +53,10 @@ export default function ConversationSection({
 
         queryClient.invalidateQueries({
           queryKey: ["unread"],
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["recent-customer-messages"],
         });
       } catch (err) {
         console.error(err);
@@ -80,7 +83,7 @@ export default function ConversationSection({
   function handleSend(message: string) {
     mutation.mutate({
       customerId,
-      sender,
+      sender: "sales",
       message,
     });
   }
@@ -101,37 +104,6 @@ export default function ConversationSection({
           <p className="text-sm text-gray-500">
             Live customer communication
           </p>
-
-        </div>
-
-        <div className="flex items-center gap-2">
-
-          {sender === "sales" ? (
-            <Briefcase className="w-4 h-4" />
-          ) : (
-            <User className="w-4 h-4" />
-          )}
-
-          <select
-            value={sender}
-            onChange={(e) =>
-              setSender(
-                e.target.value as
-                  | "customer"
-                  | "sales"
-              )
-            }
-            className="border rounded-lg px-3 py-2"
-          >
-            <option value="sales">
-              Sales
-            </option>
-
-            <option value="customer">
-              Customer
-            </option>
-
-          </select>
 
         </div>
 
@@ -159,6 +131,7 @@ export default function ConversationSection({
 
             ) : (
 <ChatWindow
+    customer={customer}
     conversations={data}
 />
             )}
@@ -170,6 +143,12 @@ export default function ConversationSection({
             <ChatInput
               onSend={handleSend}
             />
+
+            {mutation.isError && (
+              <p role="alert" className="mt-2 text-sm text-red-600">
+                Message could not be sent. Please try again.
+              </p>
+            )}
 
           </div>
 
