@@ -19,16 +19,10 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Temporary non-production values for image compilation
-ARG MONGODB_URI
-ARG JWT_SECRET
-ARG GEMINI_API_KEY
-
-ENV MONGODB_URI=$MONGODB_URI
-ENV JWT_SECRET=$JWT_SECRET
-ENV GEMINI_API_KEY=$GEMINI_API_KEY
-
-RUN npm run build
+RUN MONGODB_URI="mongodb://127.0.0.1:27017/salespilot_ci" \
+    JWT_SECRET="ci-build-only-placeholder-secret" \
+    GEMINI_API_KEY="ci-build-only-placeholder-key" \
+    npm run build
 
 
 # Stage 3: Production runtime
