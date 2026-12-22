@@ -1,3 +1,4 @@
+
 name: SalesPilot AI - CI/CD Pipeline
 
 on:
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Validate and Build Docker Image
+    name: Build and Publish Docker Image
     runs-on: ubuntu-latest
 
     steps:
@@ -40,7 +41,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
@@ -56,4 +57,38 @@ jobs:
           tags: |
             ghcr.io/chitthesh080-ux/salespilot-ai:latest
             ghcr.io/chitthesh080-ux/salespilot-ai:${{ github.sha }}
-         
+
+  deploy:
+    name: Deploy to AWS ECS Express
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Deploy SalesPilot AI
+        uses: aws-actions/amazon-ecs-deploy-express-service@v1
+        with:
+          service-name: salespilot-ai
+          cluster: default
+          image: ghcr.io/chitthesh080-ux/salespilot-ai:${{ github.sha }}
+          execution-role-arn: arn:aws:iam::893379337961:role/service-role/ecsTaskExecutionRole
+          infrastructure-role-arn: arn:aws:iam::893379337961:role/service-role/ecsInfrastructureRoleForExpressServices
+          container-port: 8080
+          health-check-path: /api/health
+          cpu: '256'
+          memory: '512'
+          min-task-count: '1'
+          max-task-count: '1'
+          environment-variables: |
+            [
+              {"name":"MONGODB_URI","value":"${{ secrets.MONGODB_URI }}"},
+              {"name":"JWT_SECRET","value":"${{ secrets.JWT_SECRET }}"},
+              {"name":"GEMINI_API_KEY","value":"${{ secrets.GEMINI_API_KEY }}"}
+            ]
