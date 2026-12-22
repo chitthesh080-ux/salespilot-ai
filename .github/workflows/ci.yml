@@ -30,3 +30,7 @@ jobs:
 
       - name: Run production build
         run: npm run build
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/salespilot_ci
+          JWT_SECRET: ci-build-only-placeholder-secret
+          GEMINI_API_KEY: ci-build-only-placeholder-key
