@@ -1,5 +1,4 @@
 import mongoose, { Schema, Model, Document } from "mongoose";
-
 export interface ICustomer extends Document {
   userId?: mongoose.Types.ObjectId | null;
   name: string;
@@ -17,6 +16,9 @@ export interface ICustomer extends Document {
   budget: number;
   notes: string;
   leadScore: number;
+
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 const CustomerSchema = new Schema<ICustomer>(

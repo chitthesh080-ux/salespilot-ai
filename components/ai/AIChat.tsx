@@ -1,25 +1,25 @@
+
 "use client";
 
 import { useState } from "react";
 
 import AIMessage from "./AIMessage";
 import AIInput from "./AIInput";
-import TypingIndicator from "./TypingIndicator";
 import { askDashboardAI } from "@/services/dashboardAI";
-const [loading, setLoading] = useState(false);
-export default function AIChat() {
+
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
 };
 
-const [messages, setMessages] = useState<ChatMessage[]>([
-  {
-    role: "assistant",
-    content:
-      "Hello 👋 I'm SalesPilot AI. How can I help you today?",
-  },
-]);
+export default function AIChat() {
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: "assistant",
+      content: "Hello 👋 I'm SalesPilot AI. How can I help you today?",
+    },
+  ]);
+
   async function send(text: string) {
     setMessages((prev) => [
       ...prev,
@@ -42,9 +42,7 @@ const [messages, setMessages] = useState<ChatMessage[]>([
 
   return (
     <div className="flex h-[700px] flex-col overflow-hidden rounded-3xl border bg-slate-50 shadow">
-
       <div className="flex-1 space-y-6 overflow-y-auto p-8">
-
         {messages.map((msg, i) => (
           <AIMessage
             key={i}
@@ -52,11 +50,9 @@ const [messages, setMessages] = useState<ChatMessage[]>([
             content={msg.content}
           />
         ))}
-
       </div>
 
       <AIInput onSend={send} />
-
     </div>
   );
 }

@@ -1,6 +1,16 @@
-import mongoose, { Schema, models } from "mongoose";
 
-const ConversationSchema = new Schema(
+import mongoose, { Schema, models, type Model } from "mongoose";
+
+export interface IConversation {
+  customerId: mongoose.Types.ObjectId;
+  sender: "customer" | "sales";
+  message: string;
+  read: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const ConversationSchema = new Schema<IConversation>(
   {
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -19,7 +29,6 @@ const ConversationSchema = new Schema(
       required: true,
     },
 
-    // New field for unread messages
     read: {
       type: Boolean,
       default: false,
@@ -30,7 +39,6 @@ const ConversationSchema = new Schema(
   }
 );
 
-// Helpful indexes for faster queries
 ConversationSchema.index({
   customerId: 1,
   createdAt: -1,
@@ -41,5 +49,8 @@ ConversationSchema.index({
   read: 1,
 });
 
-export default models.Conversation ||
-  mongoose.model("Conversation", ConversationSchema);
+const Conversation: Model<IConversation> =
+  (models.Conversation as Model<IConversation>) ||
+  mongoose.model<IConversation>("Conversation", ConversationSchema);
+
+export default Conversation;
